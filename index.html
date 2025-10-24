@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrepreneurship Quiz</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Subtle background pattern */
+            background-color: #f8fafc; /* gray-50 */
+            background-image: linear-gradient(45deg, #e2e8f0 25%, transparent 25%), 
+                              linear-gradient(-45deg, #e2e8f0 25%, transparent 25%), 
+                              linear-gradient(45deg, transparent 75%, #e2e8f0 75%), 
+                              linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+
+        /* Custom radio button styles */
+        .option-radio {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            width: 1.25rem;
+            height: 1.25rem;
+            border: 2px solid #cbd5e1; /* gray-300 */
+            border-radius: 50%;
+            display: grid;
+            place-content: center;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .option-radio::before {
+            content: "";
+            width: 0.75rem;
+            height: 0.75rem;
+            border-radius: 50%;
+            transform: scale(0);
+            transition: 0.1s transform ease-in-out;
+            background-color: #4f46e5; /* indigo-600 */
+        }
+
+        .option-radio:checked {
+            border-color: #4f46e5; /* indigo-600 */
+        }
+
+        .option-radio:checked::before {
+            transform: scale(1);
+        }
+
+        .option-label:has(.option-radio:checked) {
+            border-color: #4f46e5; /* indigo-600 */
+            background-color: #eef2ff; /* indigo-50 */
+        }
+
+        /* Correct / Wrong Answer Styles */
+        .option-label.correct {
+            border-color: #16a34a; /* green-600 */
+            background-color: #f0fdf4; /* green-50 */
+            color: #15803d; /* green-800 */
+        }
+        .option-label.wrong {
+            border-color: #dc2626; /* red-600 */
+            background-color: #fef2f2; /* red-50 */
+            color: #b91c1c; /* red-800 */
+        }
+
+        /* Style radio button inner dot for correct/wrong */
+        .option-label.correct .option-radio {
+            border-color: #16a34a;
+        }
+        .option-label.correct .option-radio:checked::before {
+            background-color: #16a34a;
+        }
+        .option-label.wrong .option-radio {
+            border-color: #dc2626;
+        }
+        .option-label.wrong .option-radio:checked::before {
+            background-color: #dc2626;
+        }
+        
+
+        /* Screen transition */
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Progress bar */
+        #progress-bar-inner {
+            transition: width 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-2xl bg-white rounded-xl shadow-2xl overflow-hidden">
+        
+        <!-- Welcome Screen -->
+        <div id="welcome-screen" class="screen active p-8 md:p-12">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Entrepreneurship Quiz</h1>
+            <p class="text-lg text-gray-600 mb-8">Select a week to start your quiz.</p>
+            
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4" id="week-selection-grid">
+                <!-- Week buttons will be inserted here by JS -->
+            </div>
+            
+            <div class="mt-8 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <p class="text-sm text-yellow-800"><span class="font-bold">Note:</span> Week 12 questions were not found in the provided PDF. The quiz covers Weeks 1-11.</p>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="screen">
+            <!-- Quiz Header -->
+            <div class="p-6 md:p-8 border-b border-gray-200">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 id="quiz-title" class="text-2xl font-bold text-indigo-600">Week 1 Quiz</h2>
+                    <span id="question-counter" class="text-sm font-medium text-gray-500">Question 1 / 10</span>
+                </div>
+                <!-- Progress Bar -->
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar-inner" class="bg-indigo-600 h-2.5 rounded-full" style="width: 10%"></div>
+                </div>
+            </div>
+
+            <!-- Question Area -->
+            <div class="p-6 md:p-8">
+                <h3 id="question-text" class="text-xl md:text-2xl font-semibold text-gray-900 mb-6" style="min-height: 100px;">
+                    Question text will load here.
+                </h3>
+                
+                <div id="options-list" class="space-y-4">
+                    <!-- Options will be inserted here by JS -->
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="p-6 md:p-8 bg-gray-50 border-t border-gray-200 flex justify-end">
+                <button id="next-btn" class="px-8 py-3 bg-indigo-600 text-white font-medium rounded-lg shadow-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all">
+                    Next
+                </button>
+                <button id="submit-btn" class="hidden px-8 py-3 bg-green-600 text-white font-medium rounded-lg shadow-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all">
+                    Submit Quiz
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="screen p-8 md:p-12 text-center">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Quiz Complete!</h1>
+            <p class="text-lg text-gray-600 mb-8">You finished the quiz for <span id="results-week" class="font-bold text-indigo-600"></span>.</p>
+            
+            <div class="bg-indigo-50 p-8 rounded-xl border border-indigo-200 mb-8">
+                <p class="text-xl text-gray-700 mb-2">Your Score:</p>
+                <h2 id="score-display" class="text-6xl font-bold text-indigo-600">8 / 10</h2>
+            </div>
+            
+            <!-- Removed the incorrect developer's note -->
+            
+            <button id="restart-btn" class="w-full md:w-auto px-8 py-3 bg-indigo-600 text-white font-medium rounded-lg shadow-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all">
+                Take Another Quiz
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // --- QUIZ DATA ---
+        // Extracted from the provided PDF
+        // CORRECT ANSWERS ARE NOW INCLUDED
+        const quizData = {
+            "Week 1": [
+                {
+                    question: "Which of the following is an example of industrial transformation?",
+                    options: ["High-speed rail", "Electric vehicles", "Lead-free fuel", "None of the above"],
+                    correct: 1 // b
+                },
+                {
+                    question: "An entrepreneur who revels in creating new businesses continuously may be called:",
+                    options: ["Creator of serial entrepreneurial ventures", "Destroyer of existing businesses", "Continuous investor", "None of the above"],
+                    correct: 0 // a
+                },
+                {
+                    question: "Which of the following industries has seen mortality of start-ups or entrepreneurial firms over the last two decades?",
+                    options: ["Telecommunications", "Aviation", "Both (a) and (b)", "Neither (a) nor (b)"],
+                    correct: 2 // c
+                },
+                {
+                    question: "A start-up typically starts with:",
+                    options: ["Putting a product in the market", "Discovering a problem and defining a solution", "Changing a business model", "None of the above"],
+                    correct: 1 // b
+                },
+                {
+                    question: "Having a co-founding team provides the advantages of:",
+                    options: ["Complementary skills", "Shared responsibilities", "Potential leadership transitions", "All of the above"],
+                    correct: 3 // d
+                },
+                {
+                    question: "Entrepreneurship is common with start-up in terms of:",
+                    options: ["Starting with meagre resources", "Taking risks", "Neither (a) nor (b)", "Both (a) and (b)"],
+                    correct: 3 // d
+                },
+                {
+                    question: "Entrepreneurial firms seek to:",
+                    options: ["Create new products and/or markets", "Create market wealth", "Disrupt existing businesses", "Any or all of the above"],
+                    correct: 3 // d
+                },
+                {
+                    question: "An entrepreneur who enters the market to create a firm, leaving formal employment is called:",
+                    options: ["Innovative entrepreneur", "Replicative entrepreneur", "Opportunity entrepreneur", "Necessity entrepreneur"],
+                    correct: 2 // c
+                },
+                {
+                    question: "As per the MSME classification of Government of India, a product firm with an investment less than or equal to Rs 25 lakhs in plant and machinery is called",
+                    options: ["Micro enterprise", "Small enterprise", "Medium enterprise", "Nano enterprise"],
+                    correct: 0 // a
+                },
+                {
+                    question: "An infrastructure that helps entrepreneurs in their early stage of the startup life cycle with plug and play facilities and other common services is called:",
+                    options: ["Incubator", "Accelerator", "Angel investment platform", "Venture capital platform"],
+                    correct: 0 // a
+                }
+            ],
+            "Week 2": [
+                {
+                    question: "The value chain of a start-up firm tends to get built in reality based on:",
+                    options: ["Aspirations that the firm would like to have", "Competencies that the firm builds", "Emotions that bind the founders", "The perceptions of investors"],
+                    correct: 1 // b
+                },
+                {
+                    question: "Holistic prototype development requires:",
+                    options: ["A clear understanding of the problem that is being solved", "A creative solution to address the problem", "Design and manufacturing capability", "All of the above"],
+                    correct: 3 // d
+                },
+                {
+                    question: "BDC entrepreneurial potential self-assessment considers:",
+                    options: ["Only motivations", "Only aptitudes", "Only Attitudes", "All the above three"],
+                    correct: 3 // d
+                },
+                {
+                    question: "In MBTI personality typology, every participating person is assessed on:",
+                    options: ["16 opposing pairs of personality traits", "4 opposing pairs of personality traits", "2 opposing pairs of personality traits", "8 opposing pairs of personality traits"],
+                    correct: 1 // b
+                },
+                {
+                    question: "The success of many start-ups such as RedBus, Swiggy, Airbnb, Uber and 'make my trip' was based on:",
+                    options: ["Treating demand and supply separately", "Focussing only on demand", "Focussing only on supply", "Aggregating and linking demand and supply digitally"],
+                    correct: 3 // d
+                },
+                {
+                    question: "What would turn out to be the risks of prototype development?",
+                    options: ["Improper identification of the problem", "A solution misaligned to the problem", "Dependence on obsolete technologies and components", "Any or all of the above"],
+                    correct: 3 // d
+                },
+                {
+                    question: "Paperboat is an Indian startup that succeeded with a thematic grid that combined:",
+                    options: ["Ethnic Indian beverages with Ethnic Indian packaging", "Global beverages with Ethnic Indian packaging", "Ethnic Indian beverages with Contemporary modern packaging", "Global beverages with Global packaging"],
+                    correct: 2 // c
+                },
+                {
+                    question: "The fundamental and the first step of design thinking is:",
+                    options: ["Designing a product or service", "Empathising with the customer", "Prototyping", "Coming up with a solution independent of customer"],
+                    correct: 1 // b
+                },
+                {
+                    question: "A true design thinking and ideation exercise involves: (Note: Labeled Q24 in PDF)",
+                    options: ["Accepting the status quo", "Questioning the basics", "Relying on experts", "None of the above"],
+                    correct: 1 // b
+                },
+                {
+                    question: "For any start-up idea to fully succeed the following must be fulfilled:",
+                    options: ["Desirability for the customer", "Feasibility for the company", "Viability for the customer and the company", "All of the above"],
+                    correct: 3 // d
+                }
+            ],
+            "Week 3": [
+                {
+                    question: "For an ideation workshop to be effective, the following is not advised as a requirement:",
+                    options: ["Participants", "Understanding of the ideation methodology", "Analytics", "A pre-decided problem definition and problem solution."],
+                    correct: 3 // d
+                },
+                {
+                    question: "The immediate next phase after a successful ideation phase is:",
+                    options: ["Pilot marketing phase", "Validation phase", "Testing phase", "Prototyping phase."],
+                    correct: 3 // d
+                },
+                {
+                    question: "Which of the following is not an essential requirement for prototyping of a product?",
+                    options: ["Components", "Test facilities", "Assembly facilities", "Computer coding."],
+                    correct: 3 // d
+                },
+                {
+                    question: "What is a holistic value proposition by a start-up?",
+                    options: ["The operating life of a product", "The real and unreal advertising message from the start-up", "The short-term price advantage", "The set of gains and benefits from the product for the customer, both in the short-term and long-term"],
+                    correct: 3 // d
+                },
+                {
+                    question: "For the performance testing of a prototype to happen, which of the following is not required as much as the others?",
+                    options: ["Product specifications", "Testing methods", "Testing equipment", "External look and feel of the product."],
+                    correct: 3 // d
+                },
+                {
+                    question: "Which of the following is a variable experience product?",
+                    options: ["Smart phone", "Viewing movies from a movie library", "Drinking water from a purifier", "A luxury fashion accessory"],
+                    correct: 1 // b
+                },
+                {
+                    question: "The Minimum Viable Product (MVP) version of a smart watch in healthcare, beyond its timekeeping function, must be:",
+                    options: ["Its colour scheme", "Its strap", "Its dial face", "Its health parameter tracking"],
+                    correct: 3 // d
+                },
+                {
+                    question: "Field testing of a product should be based on:",
+                    options: ["Repeat of lab testing", "Simulated operating conditions", "Destruction testing", "Lifelong testing"],
+                    correct: 1 // b
+                },
+                {
+                    question: "For a post-testing validation exercise, which is a techno-marketing exercise, it is useful to have an evaluator panel that has:",
+                    options: ["Only internal experts", "Only external experts", "A mix of internal and external experts", "Only the CEO and CXOS"],
+                    correct: 2 // c
+                },
+                {
+                    question: "One of the components of an ideation workshop is:",
+                    options: ["Clustering of ideas based on common threads", "Creation of prototypes", "Testing of prototypes", "None of the above"],
+                    correct: 0 // a
+                }
+            ],
+            "Week 4": [
+                {
+                    question: "In which of the following industries, public policy (government policy) is triggering technology-led disruption?",
+                    options: ["Textile industry", "Sugar industry", "Jewelry industry", "Automobile industry"],
+                    correct: 3 // d
+                },
+                {
+                    question: "Computer software gets typically commercialised as:",
+                    options: ["Only B2B", "Only B2C", "Both B2B and B2C", "None of the above"],
+                    correct: 2 // c
+                },
+                {
+                    question: "Which of the following is a B2C company?",
+                    options: ["Delhivery", "Inmobi even without profits", "Flipkart", "Exotel"],
+                    correct: 2 // c
+                },
+                {
+                    question: "Startups become unicorns with their focus on:",
+                    options: ["Stable profits even at low scale", "Rapid revenue growth and high market share", "High pricing", "None of the above"],
+                    correct: 1 // b
+                },
+                {
+                    question: "Successful commercialisation for a start-up rests on:",
+                    options: ["Demand creation", "Demand fulfillment", "Customer loyalty", "All of the above"],
+                    correct: 3 // d
+                },
+                {
+                    question: "Many of the Indian unicorns are based on:",
+                    options: ["Contract manufacture", "Contract research", "Digital business models", "Franchising overseas rights"],
+                    correct: 2 // c
+                },
+                {
+                    question: "What is not common between Amazon.com and Flipkart?",
+                    options: ["Both started with online book selling in the respective starting jurisdictions", "Both are now in India as private companies", "Both now cater to e-commerce in India", "None of the above"],
+                    correct: 1 // b
+                },
+                {
+                    question: "JustDial brought digital innovation to its own model of:",
+                    options: ["Air travel booking", "Classified listing", "Rail travel booking", "Hotel booking"],
+                    correct: 1 // b
+                },
+                {
+                    question: "Companies can respond to varying global trade trends by:",
+                    options: ["Foreign exchange hedging", "Global testing and homologation of products", "Avoiding select countries, despite huge market size", "Stopping international trade"],
+                    correct: 1 // b
+                },
+                {
+                    question: "Rationale for rapid rise of Unicorns in India:",
+                    options: ["India's huge market base", "Private VC and PE Investments into start-ups", "Capturing market share even at a loss", "All of the above"],
+                    correct: 3 // d
+                }
+            ],
+            "Week 5": [
+                {
+                    question: "India ranking in start-up unicorn system is driven by:",
+                    options: ["Artificial Intelligence", "Agritech", "Medtech", "E-Commerce, Fintech, Supply Chain and Logistics"],
+                    correct: 3 // d
+                },
+                {
+                    question: "The new main spaces for disruptive technologies that are prototyped for commercialisation are:",
+                    options: ["Established mature companies", "Established mature research laboratories", "Established mature universities", "Technology-driven new generation start-ups"],
+                    correct: 3 // d
+                },
+                {
+                    question: "Personal and robotic medicine that is powered by genetics, robotics and artificial intelligence is reflective of:",
+                    options: ["Third industrial revolution", "Fourth industrial revolution", "Fifth industrial revolution", "None of the above"],
+                    correct: 1 // b
+                },
+                {
+                    question: "If a company is consistently high on both innovation intensity and product profitability, such a company may be called:",
+                    options: ["Outstanding", "Tactically Outstanding", "Strategically Outstanding", "Operationally outstanding"],
+                    correct: 2 // c
+                },
+                {
+                    question: "The pace of technology development in modern times is characterised as:",
+                    options: ["Linear", "Progressive", "Non-linear", "Progressive (duplicate)"], // PDF had 'Progressive' twice
+                    correct: 2 // c
+                },
+                {
+                    question: "Just as chips revolutionised computing in the past (and will continue to), in future one of the following will revolutionise a whole spectrum of industries.",
+                    options: ["Radars", "Lidars", "Motors", "Smart Sensors"],
+                    correct: 3 // d
+                },
+                {
+                    question: "One of the ultimate challenges that a start-up can tackle is:",
+                    options: ["Customised product design", "Providing high quality at low costs", "Creating disruptive technologies", "All of the above"],
+                    correct: 3 // d
+                },
+                {
+                    question: "Within the five technology forces, the power of operating systems is illustrated strikingly by the:",
+                    options: ["Mobile phone industry", "Renewable energy industry", "Textile industry", "Mining industry"],
+                    correct: 0 // a
+                },
+                {
+                    question: "If Radio was a commoditized product, it was brought out in a contemporary format as Caravan branded product by the following:",
+                    options: ["Contemporary redesigning", "New value-adding functions", "Retro-futurism", "All of the above"],
+                    correct: 3 // d
+                },
+                {
+                    question: "Digitisation provides the following advantages:",
+                    options: ["Big data and analytics", "Precision and customisation", "24X7 operation", "All of the above"],
+                    correct: 3 // d
+                }
+            ],
+            "Week 6": [
+                {
+                    question: "When a start-up has high innovation and high perfection in its products and processes, it would be able to develop:",
+                    options: ["Highly delayed products", "Interesting products", "Uninteresting products", "Blockbuster products"],
+                    correct: 3 // d
+                },
+                {
+                    question: "Innovation and perfection are:",
+                    options: ["Only for large companies", "Iterative and have no boundaries", "Become halted at some point of time", "Counter to each other"],
+                    correct: 1 // b
+                },
+                {
+                    question: "Which industry in India has several hundreds of brands for the same generic product?",
+                    options: ["Cycle industry", "Automobile industry", "Pharmaceutical industry", "None of the above"],
+                    correct: 2 // c
+                },
+                {
+                    question: "Which of the following statements is relatively true?",
+                    options: ["Design is only an integrator of different functionalities into one product", "Design is only a tool to promote different products with different functionalities", "Design can integrate as well as differentiate functionalities in one or more products", "None of the above"],
+                    correct: 2 // c
+                },
+                {
+                    question: "Which of the following statements is true because of automobile electrification and autonomous driving?",
+                    options: ["There would be opportunities for several technology led startups in the new generation components", "Automobile electrification and autonomy are hyped up and offer little opportunity to start-ups", "New generation components can be easily done in the facilities of existing auto component makers", "All of the above"],
+                    correct: 0 // a
+                },
+                {
+                    question: "Which of the following is not a business model but is a business strategy?",
+                    options: ["Consigning", "Diversification", "Leasing", "Cash on delivery"],
+                    correct: 1 // b
+                },
+                {
+                    question: "In the automobile industry, business definition is now expressed in the broadest sense as:",
+                    options: ["Manufacture of specific automobiles, for eg., cars", "Specific activity, for eg., road transportation", "Generic customer need, for eg., mobility", "None of the above"],
+                    correct: 2 // c
+                },
+                {
+                    question: "Which of the following is not a methodology that supports business strategy development?",
+                    options: ["SWOT Analysis", "PERT/CPM", "Five Forces Model", "PESTEL Analysis"],
+                    correct: 1 // b
+                },
+                {
+                    question: "ERP (for example, the one offered by SAP) is expanded as:",
+                    options: ["Entrepreneurship Resource Planning", "Entrepreneurship Record Planning", "Enterprise Record Planning", "Enterprise Resource Planning"],
+                    correct: 3 // d
+                },
+                {
+                    question: "Start-ups' business strategy is more aligned to:",
+                    options: ["Red ocean strategy", "Clear sky strategy", "Blue ocean strategy", "On ground strategy"],
+                    correct: 2 // c
+                }
+            ],
+            "Week 7": [
+                {
+                    question: "Which of the following is a financial strategy decision?",
+                    options: ["Diversification strategy decision", "Integration strategy decision", "Dividend decision", "Recruitment strategy decision"],
+                    correct: 2 // c
+                },
+                {
+                    question: "Besides corporate performance and wealth maximisation, financial strategy is linked holistically to:",
+                    options: ["Corporate governance", "Ethics and compliance", "Business continuity and Risk management", "All of the above"],
+                    correct: 3 // d
+                },
+                {
+                    question: "Which of the following statements is true?",
+                    options: ["Over the last few years, there has been an increased investor interest in the Indian start-ups", "Over the last few years, there has been a decreased increased investor interest in the Indian start-ups", "Over the last few years, there has been a decline in the number of Unicorn Indian start-ups", "Over the last few years, there has been no diversification in the Indian start-up domains"],
+                    correct: 0 // a
+                },
+                {
+                    question: "A firm's ability to meet current financial obligations is assessed by the firm's:",
+                    options: ["Leverage ratios", "Liquidity ratios", "Dividend ratios", "Project ratios"],
+                    correct: 1 // b
+                },
+                {
+                    question: "The following is important for smooth and prudential conduct of a company's operations:",
+                    options: ["Periodic equity infusion", "Debt on tap", "Net positive cash flow from operations", "None of the above"],
+                    correct: 2 // c
+                },
+                {
+                    question: "In the early phases of a start-up (say, ideation and prototyping), a start-up usually receives:",
+                    options: ["Angel funding (also seed funding)", "Venture capital funding", "Private equity funding", "Public issue funding"],
+                    correct: 0 // a
+                },
+                {
+                    question: "Which of the following statements is generally true on start-up investments?",
+                    options: ["Seed investors invest small amounts and expect big returns even if wanting to exit early", "Private equity investors invest along with seed investors", "Seed investors invest small amounts and accept low returns even while wanting to exit early", "Private equity investors will never want to invest in start-ups"],
+                    correct: 0 // a
+                },
+                {
+                    question: "Traditionally, many native ethnic start-ups are based on:",
+                    options: ["Institutionalized craftsmanship of individuals", "Imported technologies", "High throughput equipment", "Intensive sales and marketing"],
+                    correct: 0 // a
+                },
+                {
+                    question: "IIT Madras Research Park is primarily a:",
+                    options: ["Leading plug and play incubator", "Leading accelerator", "Leading angel investor", "Leading R&D laboratory"],
+                    correct: 3 // d
+                },
+                {
+                    question: "Which of the following forms of start-up financing is not legally supported in India:",
+                    options: ["Alternative Investment Funds", "Crowdfunding", "Venture capital financing", "Start-up stock exchanges"],
+                    correct: 1 // b
+                }
+            ],
+            "Week 8": [
+                {
+                    question: "The largest pool of STEM graduates resides in:",
+                    options: ["India and China", "USA and UK", "Japan and Korea", "Russia and CIS"],
+                    correct: 0 // a
+                },
+                {
+                    question: "Indian Government's Make In India thrust is expected to benefit from India's capabilities in:",
+                    options: ["Start-ups", "Software", "Frugal engineering", "None of the above"],
+                    correct: 2 // c
+                },
+                {
+                    question: "Entrepreneurship is closely related to:",
+                    options: ["Technology and Management", "Arts and History", "Geography and Geology", "Literature and Arts"],
+                    correct: 0 // a
+                },
+                {
+                    question: "Start-ups have a great opportunity to contribute to the ushering in of:",
+                    options: ["Circular economy", "Declining economy", "Volatile economy", "None of the above"],
+                    correct: 0 // a
+                },
+                {
+                    question: "For effective pursuit of indigenous scientific and technological development, India needs:",
+                    options: ["Only public research", "Only private research", "Strong public-private partnership in research", "Neither public nor private research but only imports"],
+                    correct: 2 // c
+                },
+                {
+                    question: "Innovation led companies, such as global big pharma, invest the following percentage of sales on R&D:",
+                    options: ["2 to 5%", "6 to 8%", "9 to 12%", "25 to 30%"],
+                    correct: 3 // d
+                },
+                {
+                    question: "The succession sagas at Tata Group and Infosys emphasise that for harmonious transition when founders are still the investors or statured leaders, harmony is ensured by:",
+                    options: ["A complete break with the past", "Having all key decisions formally vetted by the founders", "Change with Continuity", "None of the above"],
+                    correct: 2 // c
+                },
+                {
+                    question: "A start-up for soil sensers may be seen as a:",
+                    options: ["GPS based start-up", "Satellite based start-up", "Engineering based start-up", "NLP based start-up"],
+                    correct: 2 // c
+                },
+                {
+                    question: "Super-specialist experts in science and technology will be helpful, as mentors, advisors and board members, for start-up founders in the following type of domains:",
+                    options: ["Genetics, Artificial Intelligence, Biopharma, and Personal Medicine", "Road transportation and Ride handling", "Software and Gaming", "Textiles and Apparel"],
+                    correct: 0 // a
+                },
+                {
+                    question: "When promoters and professionals co-exist in senior leadership roles in a start-up, it is better for them to govern their conduct and decision making in the start-up in terms of:",
+                    options: ["Completely independent roles", "Collaboratively through a clear role charter", "Working informally without any expectations", "Questioning each other"],
+                    correct: 1 // b
+                }
+            ],
+            "Week 9": [
+                {
+                    question: "There is probably no hard and fast rule when founders should hand over their start-ups to professional CEOs. The key metrics would be:",
+                    options: ["Government policy on founders", "The evolutionary stage of the start-up", "A comparison with what other start-ups do", "Supply and demand for CEO candidates in the external market"],
+                    correct: 1 // b
+                },
+                {
+                    question: "For Founder to CEO transition to be successful in a start-up, the CEO must possess, beyond, technical and business skills:",
+                    options: ["Ability to invest in the start-up", "Ability to quit at any time", "Cultural skills and fit", "Constantly questioning attitude"],
+                    correct: 2 // c
+                },
+                {
+                    question: "An effective CEO is one who has",
+                    options: ["Operational skills", "Strategic skills", "Cultural skills", "All of the above"],
+                    correct: 3 // d
+                },
+                {
+                    question: "One of the important CEO characteristics even if for an all-powerful CEO is to have:",
+                    options: ["The humility of advocacy", "The consensus from all stakeholders", "Both (a) and (b)", "Neither (a) nor (b)"],
+                    correct: 2 // c
+                },
+                {
+                    question: "In terms of ensuring good corporate governance, a start-up must have the following from the very beginning:",
+                    options: ["A board comprising independent experts and leaders, including the founder and co-founder", "An organisation structure", "A recruitment procedure", "A hire and fire policy"],
+                    correct: 0 // a
+                },
+                {
+                    question: "Tata Motors making a giant global acquisition of JLR may be seen as reflecting:",
+                    options: ["Bureaucratic approach", "Administrative approach", "Entrepreneurial approach", "Tactical approach"],
+                    correct: 2 // c
+                },
+                {
+                    question: "As per Global Entrepreneurship Monitor 2019, among 54 countries who participated in the survey, India has the top ranking in:",
+                    options: ["Government policy support for entrepreneurship", "Cultural and social norms towards entrepreneurship", "School level educational programmes on entrepreneurship", "Governmental tax policies and bureaucracy"],
+                    correct: 2 // c
+                },
+                {
+                    question: "If one were to go by The Illinois University Model (2019 University Entrepreneurship Index), Indian start-ups have to do a lot more in the following area:",
+                    options: ["Biopharmaceutical technology", "Retail and e-commerce", "Finance", "Travel and hospitality"],
+                    correct: 0 // a
+                },
+                {
+                    question: "Increase in entrepreneurship is proportional to increase in the following, fundamentally:",
+                    options: ["Liberal education", "STEM education", "Coaching", "Non-STEM education"],
+                    correct: 1 // b
+                },
+                {
+                    question: "Structurally, the Japanese industrial ecosystem enables technological innovation:",
+                    options: ["In select pockets of the value chain", "All across the value chain", "Only where large companies need", "Only by large firms"],
+                    correct: 1 // b
+                }
+            ],
+            "Week 10": [ // Note: This was Week 10 in the PDF, found after Week 11
+                {
+                    question: "India's advantage in entrepreneurship has to lie in its national entrepreneurial culture which should holistically comprise:",
+                    options: ["Individual passion", "Family support", "Social collectivism", "All of the above"],
+                    correct: 3 // d
+                },
+                {
+                    question: "Corporations can improve national entrepreneurship culture by a set of measures:",
+                    options: ["Investing in entrepreneurial companies", "Directing CSR for social entrepreneurship", "Setting up incubators and accelerators", "All the above"],
+                    correct: 3 // d
+                },
+                {
+                    question: "To embed entrepreneurship in curriculum one way could be to establish national educational missions that holistically involve:",
+                    options: ["Academic institutions and Industrial undertakings", "Academic research cum entrepreneurial parks", "Courses dedicated for entrepreneurship (by theory and practice)", "All of the above"],
+                    correct: 3 // d
+                },
+                {
+                    question: "Which of the following is a socially responsive entrepreneurship programme if an employee is encouraged to set up a start-up for (Hint: More than one right answer exists):",
+                    options: ["Simple water purification system for rural areas", "Helping improve farm yields", "Supporting community school students with nutrition and schooling", "All of the above"],
+                    correct: 3 // d
+                },
+                {
+                    question: "The most common type of organisation for a start-up in the initial years is:",
+                    options: ["Functional organisation", "Product organisation", "SBU organisation", "Matrix organisation"],
+                    correct: 0 // a
+                },
+                {
+                    question: "Matrix organization is usually resorted to by:",
+                    options: ["Domestic companies", "Multinational corporations", "Academic institutions", "Research laboratories"],
+                    correct: 1 // b
+                },
+                {
+                    question: "Which management expert enunciated 14 principles of management?",
+                    options: ["Frederick Taylor", "Elton Mayo", "Henry Fayol", "Abraham Maslow"],
+                    correct: 2 // c
+                },
+                {
+                    question: "Entrepreneurs are rendered more distinctive by:",
+                    options: ["Only passion without energy", "Only energy without passion", "Fusion of passion and energy", "None of the above"],
+                    correct: 2 // c
+                },
+                {
+                    question: "Entrepreneurial organisations, when compared to bureaucratic organisations, have:",
+                    options: ["Higher entropy", "Lower entropy", "Equal entropy", "Zero entropy"],
+                    correct: 0 // a
+                },
+                {
+                    question: "Which of the following avocations is more entrepreneurial in nature?",
+                    options: ["Classroom teaching", "Assisting the CEO", "Directing a movie", "Planning a wedding event"],
+                    correct: 2 // c
+                }
+            ],
+            "Week 11": [ // Note: This was Week 11 in the PDF, found before Week 10
+                {
+                    question: "As industries mature:",
+                    options: ["Employment accelerates", "Employment decelerates", "Junior employees become less important", "None of the above"],
+                    correct: 1 // b
+                },
+                {
+                    question: "Food delivery companies such as Zomato and Swiggy brought this change to the employment scenario:",
+                    options: ["Huge formal employment on fulltime rolls", "Huge informal employment, all on contract", "A mix of huge formal and informal employment, on a mix of fulltime and part-time rolls", "None of the above"],
+                    correct: 2 // c
+                },
+                {
+                    question: "One of the biggest drivers of entrepreneurial employment, direct and indirect, of all types in recent years has been:",
+                    options: ["Auto component entrepreneurship", "Mining entrepreneurship", "Movie entrepreneurship", "Digital entrepreneurship"],
+                    correct: 3 // d
+                },
+                {
+                    question: "E-Commerce start-up sector's growth has triggered huge corresponding growth in:",
+                    options: ["Malls", "Kirana stores", "Logistics", "Advertising"],
+                    correct: 2 // c
+                },
+                {
+                    question: "India's start-up employment experience indicates that the maximum employment was in:",
+                    options: ["Pharma start-ups", "Logistics start-ups", "Healthcare start-ups", "Cloud start-ups"],
+                    correct: 1 // b
+                },
+                {
+                    question: "Which of the following is not a genomic or genetics related biology start-ups?",
+                    options: ["CAR-T domain", "CRISPR domain", "mRNA domain", "Prosthetics domain"],
+                    correct: 3 // d
+                },
+                {
+                    question: "Which of the following statements is true, with reference to a company?",
+                    options: ["The Board of Directors is not responsible for Corporate Governance", "The CEO is not responsible but the Board of Directors is responsible for Corporate Governance", "Corporate Governance is the responsibility of shareholders", "The Board of Directors and the CEO are responsible for Corporate Governance"],
+                    correct: 3 // d
+                },
+                {
+                    question: "In most listed Indian companies, the following board committee plays a major role in ensuring corporate governance in India:",
+                    options: ["Audit Committee", "Shareholders Grievance Committee", "CSR Committee", "Remuneration Committee"],
+                    correct: 0 // a
+                },
+                {
+                    question: "Village industries (for example, pottery, carpentry, honey extraction) give self-employment to:",
+                    options: ["Farmers", "ITI diploma holders", "Skilled artisans, whether formally educated or not", "Migrant labour"],
+                    correct: 2 // c
+                },
+                {
+                    question: "The lowest level (by percentage) of the number of start-ups recognised by the Government of India is in the domain of:",
+                    options: ["IT services", "Healthcare and life sciences", "Technology hardware", "Education"],
+                    correct: 2 // c
+                }
+            ]
+        };
+
+        // --- DOM Elements ---
+        const screens = {
+            welcome: document.getElementById('welcome-screen'),
+            quiz: document.getElementById('quiz-screen'),
+            results: document.getElementById('results-screen')
+        };
+        const weekSelectionGrid = document.getElementById('week-selection-grid');
+        const quizTitle = document.getElementById('quiz-title');
+        const questionCounter = document.getElementById('question-counter');
+        const progressBarInner = document.getElementById('progress-bar-inner');
+        const questionText = document.getElementById('question-text');
+        const optionsList = document.getElementById('options-list');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const scoreDisplay = document.getElementById('score-display');
+        const resultsWeek = document.getElementById('results-week');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // --- App State ---
+        let currentWeek = '';
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let currentQuizQuestions = [];
+        let answerSelected = false; // Track if an answer has been selected for the current question
+
+        // --- Functions ---
+
+        /**
+         * Switches the visible screen
+         * @param {string} screenName - 'welcome', 'quiz', or 'results'
+         */
+        function showScreen(screenName) {
+            Object.values(screens).forEach(screen => screen.classList.remove('active'));
+            screens[screenName].classList.add('active');
+        }
+
+        /**
+         * Populates the week selection grid
+         */
+        function populateWeekSelection() {
+            const weeks = Object.keys(quizData);
+            weekSelectionGrid.innerHTML = ''; // Clear existing
+            weeks.forEach(week => {
+                const button = document.createElement('button');
+                button.textContent = week;
+                button.className = "p-4 bg-white border-2 border-gray-200 rounded-lg text-center font-medium text-gray-700 hover:border-indigo-600 hover:text-indigo-600 hover:shadow-lg transition-all transform hover:-translate-y-1";
+                button.onclick = () => startQuiz(week);
+                weekSelectionGrid.appendChild(button);
+            });
+        }
+
+        /**
+         * Starts the quiz for a selected week
+         * @param {string} week - The selected week (e.g., "Week 1")
+         */
+        function startQuiz(week) {
+            currentWeek = week;
+            currentQuizQuestions = quizData[week];
+            currentQuestionIndex = 0;
+            score = 0;
+
+            quizTitle.textContent = `${week} Quiz`;
+            showScreen('quiz');
+            displayQuestion();
+        }
+
+        /**
+         * Displays the current question and options
+         */
+        function displayQuestion() {
+            // Reset answer selected state
+            answerSelected = false;
+
+            // Get current question
+            const questionData = currentQuizQuestions[currentQuestionIndex];
+            
+            // Update question text
+            questionText.textContent = `Q${currentQuestionIndex + 1}: ${questionData.question}`;
+
+            // Update progress
+            questionCounter.textContent = `Question ${currentQuestionIndex + 1} / ${currentQuizQuestions.length}`;
+            const progressPercentage = ((currentQuestionIndex + 1) / currentQuizQuestions.length) * 100;
+            progressBarInner.style.width = `${progressPercentage}%`;
+
+            // Clear old options
+            optionsList.innerHTML = '';
+
+            // Create and append new options
+            questionData.options.forEach((option, index) => {
+                const optionId = `option-${index}`;
+                const optionLabel = document.createElement('label');
+                optionLabel.htmlFor = optionId;
+                optionLabel.className = "option-label flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-all";
+                
+                // Add click event to check answer immediately
+                optionLabel.onclick = () => checkAnswer(index, optionLabel);
+
+                const optionRadio = document.createElement('input');
+                optionRadio.type = 'radio';
+                optionRadio.id = optionId;
+                optionRadio.name = 'option';
+                optionRadio.value = index;
+                optionRadio.className = 'option-radio mr-4 flex-shrink-0';
+                
+                const optionText = document.createElement('span');
+                optionText.textContent = option;
+                optionText.className = 'text-gray-800';
+
+                optionLabel.appendChild(optionRadio);
+                optionLabel.appendChild(optionText);
+                optionsList.appendChild(optionLabel);
+            });
+
+            // Show/hide next/submit buttons
+            if (currentQuestionIndex === currentQuizQuestions.length - 1) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+            }
+        }
+
+        /**
+         * Checks the selected answer, provides visual feedback, and updates score.
+         * @param {number} selectedIndex - The index (0-3) of the selected option.
+         * @param {HTMLElement} selectedLabel - The label element that was clicked.
+         */
+        function checkAnswer(selectedIndex, selectedLabel) {
+            // Prevent checking multiple times
+            if (answerSelected) return;
+            answerSelected = true;
+
+            // Automatically check the radio button inside the clicked label
+            const radio = selectedLabel.querySelector('.option-radio');
+            if(radio) radio.checked = true;
+
+            // Disable all radio buttons and prevent further clicks
+            const allLabels = optionsList.querySelectorAll('.option-label');
+            allLabels.forEach(label => {
+                label.style.pointerEvents = 'none'; // Disable click events
+                const r = label.querySelector('.option-radio');
+                if(r) r.disabled = true;
+            });
+
+
+            // Get correct answer
+            const correctAnswerIndex = currentQuizQuestions[currentQuestionIndex].correct;
+
+            if (selectedIndex === correctAnswerIndex) {
+                // Correct answer
+                score++;
+                selectedLabel.classList.add('correct');
+            } else {
+                // Wrong answer
+                selectedLabel.classList.add('wrong');
+                // Show the correct answer
+                allLabels[correctAnswerIndex].classList.add('correct');
+            }
+        }
+
+        /**
+         * Moves to the next question
+         */
+        function handleNextQuestion() {
+            // Check if an answer was selected
+            if (!answerSelected) {
+                // We can't use alert(), so let's show a subtle warning
+                questionText.textContent = "Please select an answer before proceeding!";
+                questionText.classList.add('text-red-600');
+                setTimeout(() => {
+                    questionText.classList.remove('text-red-600');
+                    // Re-display the question text (not the whole question)
+                    questionText.textContent = `Q${currentQuestionIndex + 1}: ${currentQuizQuestions[currentQuestionIndex].question}`;
+                }, 2000);
+                return;
+            }
+
+            // Move to next question
+            currentQuestionIndex++;
+            displayQuestion();
+        }
+
+        /**
+         * Finalizes the quiz and shows the results
+         */
+        function handleSubmit() {
+            // Check if an answer was selected for the last question
+            if (!answerSelected) {
+                // We can't use alert(), so let's show a subtle warning
+                questionText.textContent = "Please select an answer to submit the quiz!";
+                questionText.classList.add('text-red-600');
+                setTimeout(() => {
+                    questionText.classList.remove('text-red-600');
+                    // Re-display the question text
+                    questionText.textContent = `Q${currentQuestionIndex + 1}: ${currentQuizQuestions[currentQuestionIndex].question}`;
+                }, 2000);
+                return;
+            }
+
+            // Show results screen
+            scoreDisplay.textContent = `${score} / ${currentQuizQuestions.length}`;
+            resultsWeek.textContent = currentWeek;
+            showScreen('results');
+        }
+
+        /**
+         * Resets the app to the welcome screen
+         */
+        function restartQuiz() {
+            showScreen('welcome');
+        }
+
+// --- Event Listeners ---
+        nextBtn.addEventListener('click', handleNextQuestion);
+        submitBtn.addEventListener('click', handleSubmit);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        // --- Initial App Load ---
+        document.addEventListener('DOMContentLoaded', () => {
+            populateWeekSelection();
+            showScreen('welcome');
+        });
+    </script>
+</body>
+</html>
+
+
